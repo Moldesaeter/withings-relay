@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zh8kYZswcWuklDyQ2G7GSiNauBn+Y6JwX1b9TvUidXQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Inburn – Withings</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 2rem 1rem; color: #1f2933; background: #f5f7fa; }
+  main { max-width: 32rem; margin: 0 auto; }
+  @media (prefers-color-scheme: dark) { body { color: #e4e7eb; background: #12171c; } a { color: #5eead4; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Inburn</h1>
+  <p id="status">Returning to Inburn on this computer…</p>
+  <p><a id="continue" href="#" hidden>Continue to Inburn</a></p>
+  <noscript><p>This page needs JavaScript to hand the Withings sign-in back to Inburn.</p></noscript>
+</main>
+<script>
+(function () {
+  // Withings redirects here (it refuses localhost callbacks). This page only
+  // forwards code, state and error to the local app, which checks the state
+  // and exchanges the code (valid for 30 seconds). Nothing is stored or sent
+  // anywhere else.
+  var TARGET = "http://127.0.0.1:8000/withings/callback";
+  var params = new URLSearchParams(window.location.search);
+  var forward = new URLSearchParams();
+  ["code", "state", "error"].forEach(function (key) {
+    var value = params.get(key);
+    if (value !== null) forward.set(key, value);
+  });
+  // Drop the code from this page's address and history entry.
+  history.replaceState(null, "", window.location.pathname);
+  if (!forward.has("state")) {
+    document.getElementById("status").textContent =
+      "Nothing to forward. Start the connection from Inburn.";
+    return;
+  }
+  var url = TARGET + "?" + forward.toString();
+  var link = document.getElementById("continue");
+  link.href = url;
+  link.hidden = false;
+  window.location.replace(url);
+})();
+</script>
+</body>
+</html>
